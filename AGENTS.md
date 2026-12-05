@@ -52,3 +52,7 @@ Roles: docente y niño. El niño entra con código de clase y avatar, sin correo
 ## Lecciones aprendidas
 
 Cada vez que el agente se equivoque, escriba aquí la regla que evita repetir el error.
+
+«Al generar contenido para Memoria de parejas, las respuestas correctas deben ser todas distintas entre sí, porque cada respuesta es una carta del tablero.»
+«Los enunciados de las cartas deben ser cortos, como 12 ÷ 3, y no problemas con texto largo.»
+«Las dependencias de FastAPI se declaran con Annotated[Session, Depends(obtener_sesion)], porque Ruff rechaza Depends como valor por defecto (B008)».
