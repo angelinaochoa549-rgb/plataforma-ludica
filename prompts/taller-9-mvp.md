@@ -90,3 +90,52 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 Antes de validar, se corrigió el tipo de `fecha` en el esquema de respuesta de `object` a `datetime`. La regla que evita repetir ese error quedó registrada en `AGENTS.md`: los campos de fecha deben conservar su tipo concreto `datetime`, no declararse como `object`. No hubo fallos de pruebas ni de Ruff que exigieran una segunda ronda de correcciones.
 
 La lección previa relevante de la entrada del niño, también registrada en `AGENTS.md`, es que las dependencias de rutas deben delegar las consultas de negocio al servicio correspondiente y no consultar la base de datos directamente.
+
+## Regla de la mecánica
+**Objetivo:** Implementar la mecánica Memoria de parejas con fallos por niño y repetición de las parejas más difíciles.
+**Herramienta y modelo:** Copilot con el modelo MODELO QUE USASTE.
+**Prompt:**
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel, Jinja2 y JavaScript.
+
+## Objetivo
+Implementar la mecánica Memoria de parejas: el tablero contiene las parejas de una actividad, registra los fallos de cada niño y repite hasta tres parejas falladas en partidas posteriores.
+
+## Contexto
+Lee AGENTS.md, STATE.md, specs/spec.md, specs/respuestas-cliente.md, specs/contrato-memoria.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/paginas.py, app/rutas/juego.py, app/servicios/juego.py, app/static/juego.js y tests/aceptacion/test_mecanica_memoria.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+Contrato:
+- Cada pregunta es una pareja: su enunciado y su respuesta correcta son las dos cartas.
+- Cada niño tiene un contador de fallos por pareja. Fallar al descubrir una pareja suma 1 a cada pareja involucrada y acertar al primer intento resta 1 al contador de esa pareja, sin bajar de 0.
+- Cada actividad es un tablero con todas sus preguntas en orden de id. Después se repiten hasta 3 preguntas de esa actividad que tengan fallos mayores que 0, ordenadas de más fallos a menos y, en empate, por id.
+- Una pareja sin fallos no se repite.
+- El modelo FalloPareja tiene id, nino_id, pregunta_id y fallos, con fallos=0 por defecto y un solo registro por niño y pregunta.
+- Implementa en app/servicios/mecanica.py las funciones fallos_de(sesion, nino_id, pregunta_id), registrar_fallo(sesion, nino_id, pregunta_id), registrar_acierto_primer_intento(sesion, nino_id, pregunta_id), seleccionar_parejas(sesion, nino_id, actividad_id), al_registrar_intento(sesion, nino_id) y progreso(sesion, nino_id).
+- fallos_de devuelve 0 si no existe un registro. registrar_fallo suma 1 y registrar_acierto_primer_intento resta 1 sin bajar de 0.
+- seleccionar_parejas devuelve primero todos los id de las preguntas de la actividad, ordenados por id, y luego repite como máximo 3 preguntas falladas según el orden indicado.
+- progreso devuelve {"fallos": {"<pregunta_id>": fallos}} solo para las parejas del niño con fallos mayores que 0.
+- GET /api/progreso responde el resultado de progreso y 401 sin sesión.
+- POST /api/memoria/resultado recibe {"pregunta_id": 7, "primer_intento": false}; si primer_intento es false registra un fallo y si es true registra un acierto al primer intento. Responde 200 con {"pregunta_id": 7, "fallos": 1}, 401 sin sesión y 404 si la pregunta no existe.
+- GET /api/actividades/{id}/tablero responde 200 con {"parejas": [{"pregunta_id": 7, "enunciado": "...", "respuesta": "..."}]} en el orden de seleccionar_parejas, 401 sin sesión y 404 si la actividad no existe.
+- En /juego/{id}, el tablero muestra boca abajo dos cartas por cada elemento de parejas: una con el enunciado y otra con la respuesta, mezcladas al azar.
+- Al descubrir todas las parejas se registra el intento con POST /api/intentos: aciertos es el número de parejas descubiertas al primer intento y total es el número de parejas del tablero.
+
+## Restricciones
+- Las reglas de negocio van en app/servicios/mecanica.py; las rutas no deben consultar directamente la base de datos fuera de la capa de servicios.
+- Las rutas reciben el niño con nino_actual y la sesión de base de datos con SesionDep, ambas con Annotated.
+- El modelo FalloPareja usa SQLModel y una clave única compuesta por nino_id y pregunta_id.
+- juego.js nunca recibe información privilegiada antes de que la jugada termine: el endpoint /resultado recibe el resultado de la jugada y actualiza los contadores en el servidor.
+- Si al voltear dos cartas no forman pareja, juego.js envía un fallo para cada una de las dos preguntas involucradas.
+- Cuando se descubre una pareja que no haya fallado en esa partida, juego.js envía un acierto al primer intento.
+- No modifiques ningún archivo de la carpeta tests ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Si una pareja tiene 2 fallos y otra tiene 1, en la siguiente partida de la misma actividad se repiten primero las dos copias de la pareja con 2 fallos y después las del orden correspondiente entre las parejas empatadas. Las parejas que lleguen a 0 fallos dejan de repetirse.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_mecanica_memoria.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
