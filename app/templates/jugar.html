@@ -7,7 +7,6 @@
   id="juego"
   class="contenedor"
   data-actividad-id="{{ actividad.id }}"
-  data-cantidad-preguntas="{{ actividad.preguntas | length }}"
 >
   <header class="encabezado">
     <p class="saludo-juego">{{ nino.alias }}</p>
@@ -18,9 +17,9 @@
   </header>
 
   <section class="tarjeta panel-pregunta" aria-live="polite">
-    <p id="progreso-preguntas" class="progreso-preguntas"></p>
-    <h2 id="enunciado-pregunta"></h2>
-    <div id="opciones-pregunta" class="opciones-pregunta"></div>
+    <p id="progreso-parejas" class="progreso-preguntas"></p>
+    <p id="estado-mecanica" class="estado-mecanica" role="status"></p>
+    <div id="tablero-parejas" class="tablero-parejas"></div>
     <p id="retroalimentacion" class="retroalimentacion" role="status"></p>
   </section>
   <a class="boton volver-juego" href="/juego">Volver a tus actividades</a>

@@ -129,9 +129,34 @@ h1 {
 .saludo-juego { margin: 0 0 8px; font-weight: 700; }
 .panel-pregunta { margin-top: 24px; }
 .progreso-preguntas { margin: 0 0 12px; color: #6b5f80; font-weight: 700; }
-.panel-pregunta h2 { margin: 0; font-size: 1.35rem; }
-.opciones-pregunta { display: grid; gap: 12px; margin-top: 20px; }
-.opcion-pregunta { width: 100%; }
-.opcion-pregunta:disabled { cursor: wait; opacity: 0.7; }
+.estado-mecanica { min-height: 1.5em; margin: 0 0 16px; color: #6b5f80; }
+.tablero-parejas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.carta {
+  min-height: 100px;
+  padding: 14px 10px;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--morado);
+  border: 3px solid var(--morado);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.carta--visible {
+  color: var(--texto);
+  background: #fff;
+  border-color: var(--amarillo);
+}
+.carta--descubierta {
+  color: var(--texto);
+  background: #e7f8f2;
+  border-color: var(--turquesa);
+  cursor: default;
+}
 .retroalimentacion { min-height: 1.5em; margin: 20px 0 0; font-weight: 700; }
 .volver-juego { margin-top: 20px; }

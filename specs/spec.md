@@ -51,7 +51,7 @@ Como niño, quiero jugar Memoria de parejas, para practicar las preguntas del cu
 
 **Criterios de aceptación**
 
-- Dadas las parejas disponibles, cuando inicia una partida, entonces el tablero tiene 6 parejas (12 cartas) y cada pareja contiene el enunciado y la respuesta correcta; las opciones de la pregunta son la respuesta correcta y 2 distractores.
+- Dado que el niño falló 2 veces una pareja de una actividad, cuando vuelve a jugar esa actividad, entonces el tablero muestra las parejas de la actividad y repite esa pareja.
 - Dado un turno, cuando el niño voltea dos cartas que forman pareja, entonces quedan descubiertas; cuando no forman pareja, entonces se voltean de nuevo.
 - Dado el contador de fallos de una pareja de un niño, cuando voltea una de sus cartas sin formar la pareja, entonces el contador suma 1; cuando descubre la pareja al primer intento, entonces el contador resta 1 sin bajar de 0.
 - Dado el historial de fallos de un niño, cuando inicia la siguiente partida, entonces usa las 6 parejas con más fallos y, en caso de empate, las toma en el orden en que se crearon; con el contenido inicial hay 15 parejas disponibles.

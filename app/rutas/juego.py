@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep, nino_actual
 from app.servicios import juego as servicio
+from app.servicios import mecanica as servicio_mecanica
 
 router = APIRouter(tags=["Juego"])
 
@@ -60,4 +61,11 @@ def crear_intento(
     intento = servicio.registrar_intento(sesion, nino, datos)
     if intento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    servicio_mecanica.al_registrar_intento(sesion, nino.id)
     return intento
+
+
+@router.get("/api/progreso")
+def obtener_progreso(sesion: SesionDep, nino: NinoDep) -> dict[str, dict[str, int]]:
+    """Devuelve el estado de las parejas del niño autenticado."""
+    return servicio_mecanica.progreso(sesion, nino.id)
