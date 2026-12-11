@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ actividad.titulo }}{% endblock %}
+
+{% block contenido %}
+<main
+  id="juego"
+  class="contenedor"
+  data-actividad-id="{{ actividad.id }}"
+  data-cantidad-preguntas="{{ actividad.preguntas | length }}"
+>
+  <header class="encabezado">
+    <p class="saludo-juego">{{ nino.alias }}</p>
+    <h1>{{ actividad.titulo }}</h1>
+    {% if actividad.descripcion %}
+    <p class="subtitulo">{{ actividad.descripcion }}</p>
+    {% endif %}
+  </header>
+
+  <section class="tarjeta panel-pregunta" aria-live="polite">
+    <p id="progreso-preguntas" class="progreso-preguntas"></p>
+    <h2 id="enunciado-pregunta"></h2>
+    <div id="opciones-pregunta" class="opciones-pregunta"></div>
+    <p id="retroalimentacion" class="retroalimentacion" role="status"></p>
+  </section>
+  <a class="boton volver-juego" href="/juego">Volver a tus actividades</a>
+</main>
+<script src="/static/juego.js" defer></script>
+{% endblock %}
