@@ -8,7 +8,9 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
-from app.rutas.dependencias import SesionDep
+from app.modelos import Nino
+from app.rutas.dependencias import SesionDep, nino_actual
+from app.servicios import juego as servicio_juego
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -106,6 +108,45 @@ def enviar_eleccion(
     return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
 
 
+@router.get("/juego", response_class=HTMLResponse)
+def pagina_juego(request: Request, sesion: SesionDep):
+    """Muestra el saludo y las actividades disponibles para el niño."""
+    nino = _nino_de_pagina(request, sesion)
+    if nino is None:
+        return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+    return plantillas.TemplateResponse(
+        request,
+        "juego.html",
+        {
+            "nino": nino,
+            "actividades": servicio_juego.listar_actividades(sesion),
+        },
+    )
+
+
+@router.get("/juego/{actividad_id}", response_class=HTMLResponse)
+def pagina_jugar(request: Request, actividad_id: int, sesion: SesionDep):
+    """Muestra la pantalla de una actividad para el niño."""
+    nino = _nino_de_pagina(request, sesion)
+    if nino is None:
+        return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+    actividad = servicio_juego.obtener_actividad_juego(sesion, actividad_id)
+    if actividad is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    return plantillas.TemplateResponse(
+        request,
+        "jugar.html",
+        {"nino": nino, "actividad": actividad},
+    )
+
+
+@router.post("/salir")
+def salir(request: Request) -> RedirectResponse:
+    """Cierra la sesión del niño y vuelve a la entrada."""
+    request.session.clear()
+    return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+
+
 def _pagina_entrada(
     request: Request,
     aviso: str | None = None,
@@ -116,6 +157,15 @@ def _pagina_entrada(
         "entrar.html",
         {"aviso": aviso, "codigo": codigo},
     )
+
+
+def _nino_de_pagina(request: Request, sesion: SesionDep) -> Nino | None:
+    try:
+        return nino_actual(request, sesion)
+    except HTTPException as error:
+        if error.status_code != status.HTTP_401_UNAUTHORIZED:
+            raise
+        return None
 
 
 @router.get("/sw.js")

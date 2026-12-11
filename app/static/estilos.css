@@ -120,3 +120,18 @@ h1 {
 .avatar:has(input:checked) { border-color: var(--morado); box-shadow: 0 0 0 2px var(--morado); }
 .avatar input { accent-color: var(--morado); }
 .avatar img { max-width: 100%; }
+
+.avatar-juego { margin-bottom: 12px; }
+.lista-actividades { display: grid; gap: 16px; }
+.actividad h2 { margin: 0; color: var(--morado); }
+.actividad p { margin: 10px 0 16px; }
+.actividad .boton { margin-top: 16px; }
+.saludo-juego { margin: 0 0 8px; font-weight: 700; }
+.panel-pregunta { margin-top: 24px; }
+.progreso-preguntas { margin: 0 0 12px; color: #6b5f80; font-weight: 700; }
+.panel-pregunta h2 { margin: 0; font-size: 1.35rem; }
+.opciones-pregunta { display: grid; gap: 12px; margin-top: 20px; }
+.opcion-pregunta { width: 100%; }
+.opcion-pregunta:disabled { cursor: wait; opacity: 0.7; }
+.retroalimentacion { min-height: 1.5em; margin: 20px 0 0; font-weight: 700; }
+.volver-juego { margin-top: 20px; }
