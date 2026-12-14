@@ -2,7 +2,8 @@
 
 from sqlmodel import Session, select
 
-from app.modelos import Actividad, Clase, Nino, Pregunta
+from app.modelos import Actividad, Clase, Docente, Nino, Pregunta
+from app.servicios.docentes import crear_docente
 
 ACTIVIDADES_INICIALES = [
     (
@@ -84,3 +85,10 @@ def cargar_datos_iniciales(sesion: Session) -> None:
         )
 
     sesion.commit()
+
+
+def cargar_docente_inicial(sesion: Session, contrasena: str) -> None:
+    """Crea el docente inicial si no existe todavía ninguno."""
+    if sesion.exec(select(Docente)).first() is not None:
+        return
+    crear_docente(sesion, "docente", contrasena)

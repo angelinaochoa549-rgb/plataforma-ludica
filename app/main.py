@@ -12,9 +12,9 @@ from sqlmodel import Session
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import proyecto
-from app.datos_iniciales import cargar_datos_iniciales
+from app.datos_iniciales import cargar_datos_iniciales, cargar_docente_inicial
 from app.db import crear_tablas, motor
-from app.rutas import actividades, api, juego, mecanica, ninos, paginas
+from app.rutas import actividades, api, docente, juego, mecanica, ninos, paginas
 
 CARPETA_APP = Path(__file__).resolve().parent
 
@@ -24,6 +24,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     crear_tablas()
     with Session(motor) as sesion:
         cargar_datos_iniciales(sesion)
+        contrasena_docente = os.getenv("DOCENTE_CONTRASENA")
+        if contrasena_docente:
+            cargar_docente_inicial(sesion, contrasena_docente)
     yield
 
 
@@ -42,6 +45,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory=CARPETA_APP / "static"), name="static")
 app.include_router(paginas.router)
 app.include_router(api.router)
+app.include_router(docente.router)
 app.include_router(actividades.router)
 app.include_router(ninos.router)
 app.include_router(juego.router)

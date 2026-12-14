@@ -6,9 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlmodel import Session
 
 from app.db import obtener_sesion
+from app.modelos import Docente
+from app.rutas.dependencias import docente_actual
 from app.servicios import actividades as servicio
 
 router = APIRouter(prefix="/api/actividades", tags=["Actividades"])
+DocenteDep = Annotated[Docente, Depends(docente_actual)]
 
 
 @router.get("", response_model=list[servicio.ActividadRespuesta])
@@ -27,6 +30,7 @@ def listar_actividades(
 def crear_actividad(
     datos: servicio.ActividadDatos,
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    _: DocenteDep,
 ) -> servicio.ActividadRespuesta:
     """Crea una actividad junto con sus preguntas."""
     return servicio.crear_actividad(sesion, datos)
@@ -49,6 +53,7 @@ def actualizar_actividad(
     actividad_id: int,
     datos: servicio.ActividadDatos,
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    _: DocenteDep,
 ) -> servicio.ActividadRespuesta:
     """Reemplaza los datos de una actividad y sus preguntas."""
     actividad = servicio.actualizar_actividad(sesion, actividad_id, datos)
@@ -61,6 +66,7 @@ def actualizar_actividad(
 def eliminar_actividad(
     actividad_id: int,
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    _: DocenteDep,
 ) -> Response:
     """Elimina una actividad y sus preguntas."""
     if not servicio.eliminar_actividad(sesion, actividad_id):
