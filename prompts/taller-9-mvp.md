@@ -139,3 +139,46 @@ Si una pareja tiene 2 fallos y otra tiene 1, en la siguiente partida de la misma
 ## Criterio de éxito
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_mecanica_memoria.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
 ```
+
+## Acceso del docente
+**Objetivo:** Implementar el acceso del docente con usuario y contraseña, y proteger la gestión de actividades para que solo el docente pueda crear, modificar o eliminar actividades.
+**Herramienta y modelo:** Copilot; el modelo exacto no está disponible en el registro de esta sesión.
+**Prompt:**
+```
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI y en seguridad de aplicaciones web.
+
+## Objetivo
+Implementar el acceso del docente con usuario y contraseña, y proteger la gestión de actividades para que solo el docente pueda crear, modificar o eliminar actividades.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/actividades.py, app/rutas/paginas.py, app/datos_iniciales.py, app/main.py, .env.example, tests/aceptacion/conftest.py, tests/aceptacion/test_docente.py y tests/aceptacion/test_actividades.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+Contrato:
+- Modelo Docente en app/modelos/__init__.py con id, usuario, que es único, y hash_contrasena.
+- app/servicios/seguridad.py: generar_hash(contrasena) -> str y verificar_contrasena(contrasena, hash_guardado) -> bool, con hashlib.pbkdf2_hmac y SHA-256, 600 000 iteraciones y una sal aleatoria de 16 bytes por contraseña, guardados en el formato pbkdf2_sha256$iteraciones$sal$hash. La comparación usa hmac.compare_digest.
+- app/servicios/docentes.py: crear_docente(sesion, usuario, contrasena) -> Docente y autenticar(sesion, usuario, contrasena) -> Docente | None.
+- POST /api/docente/ingreso con {"usuario", "contrasena"}: guarda docente_id en la sesión y responde 200 con {"usuario"}, o 401 si los datos no son correctos.
+- POST /api/docente/salida: 204 y borra docente_id de la sesión.
+- POST, PUT y DELETE de /api/actividades responden 401 sin docente en la sesión. GET sigue siendo público.
+- GET /docente/ingreso: página con un formulario con los campos name="usuario" y name="contrasena". Si los datos son correctos, POST /docente/ingreso redirige con 303 a /docente/reporte; si no, muestra de nuevo el formulario con un aviso.
+- Al iniciar la aplicación, si existe la variable de entorno DOCENTE_CONTRASENA y no hay ningún docente, se crea el docente con usuario docente y esa contraseña.
+
+## Restricciones
+- La contraseña nunca se guarda, nunca se muestra en la terminal y nunca se escribe en el código: solo se guarda su hash.
+- La función docente_actual, que responde 401 sin docente en la sesión, va en app/rutas/dependencias.py y se usa con Annotated.
+- Las rutas del docente van en app/rutas/docente.py con tags=["Docente"].
+- La creación del docente inicial va en app/datos_iniciales.py y se llama desde el ciclo de vida de app/main.py, aunque la base de datos ya tenga datos.
+- En .env.example se agrega la línea DOCENTE_CONTRASENA= sin valor, con un comentario que explique para qué sirve.
+- No uses bibliotecas externas para el hash. No modifiques ningún archivo de la carpeta tests ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Sin ingreso, POST /api/actividades responde 401. Después de POST /api/docente/ingreso con {"usuario": "docente", "contrasena": "clave-de-prueba-123"}, la misma petición responde 201.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_docente.py y tests/aceptacion/test_actividades.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+**Resultado:** Se añadió el modelo `Docente`, hash de contraseñas PBKDF2-SHA256 con 600 000 iteraciones y sal aleatoria, autenticación de API y formulario, y protección para las operaciones de escritura de actividades. La carga inicial del docente queda condicionada a `DOCENTE_CONTRASENA` y a que todavía no exista un docente. La primera ejecución de pytest falló al declarar el retorno HTML/redirección como una unión de tipos; se cambió a `Response`. La validación final pasó: 65 pruebas con `python -m pytest -v` y Ruff limpio con `ruff check .`. No se modificaron las pruebas.
