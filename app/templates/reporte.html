@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reporte de progreso{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>Reporte de progreso</h1>
+    <p class="subtitulo">Consulta el avance de cada niño.</p>
+  </header>
+
+  <section class="tarjeta">
+    <form action="/docente/reporte" method="get" class="formulario">
+      <label for="alias">Buscar por alias</label>
+      <input id="alias" name="alias" type="text" value="{{ alias }}">
+      <button class="boton boton-principal" type="submit">Buscar</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Avatar</th>
+          <th scope="col">Alias</th>
+          <th scope="col">Intentos</th>
+          <th scope="col">Actividades completadas</th>
+          <th scope="col">Tiempo de juego (minutos)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}
+        <tr>
+          <td>
+            <img
+              src="/static/avatares/{{ fila.avatar }}.svg"
+              alt="Avatar de {{ fila.alias }}"
+              width="48"
+              height="48"
+            >
+          </td>
+          <td>{{ fila.alias }}</td>
+          <td>{{ fila.intentos }}</td>
+          <td>{{ fila.actividades_completadas }}</td>
+          <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5">No hay niños que coincidan con ese alias.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <form class="enlaces" action="/docente/salir" method="post">
+    <button class="boton" type="submit">Salir</button>
+  </form>
+</main>
+{% endblock %}
