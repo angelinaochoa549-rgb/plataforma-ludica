@@ -182,3 +182,38 @@ Sin ingreso, POST /api/actividades responde 401. Después de POST /api/docente/i
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_docente.py y tests/aceptacion/test_actividades.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
 ```
 **Resultado:** Se añadió el modelo `Docente`, hash de contraseñas PBKDF2-SHA256 con 600 000 iteraciones y sal aleatoria, autenticación de API y formulario, y protección para las operaciones de escritura de actividades. La carga inicial del docente queda condicionada a `DOCENTE_CONTRASENA` y a que todavía no exista un docente. La primera ejecución de pytest falló al declarar el retorno HTML/redirección como una unión de tipos; se cambió a `Response`. La validación final pasó: 65 pruebas con `python -m pytest -v` y Ruff limpio con `ruff check .`. No se modificaron las pruebas.
+
+## Reporte de progreso
+**Objetivo:** Implementar el reporte de progreso para el docente: por cada niño, cuántos intentos hizo, cuántas actividades distintas completó y cuánto tiempo jugó, con un filtro por alias.
+**Herramienta y modelo:** Copilot SDK en VS Code; el modelo exacto no está disponible en el registro de esta sesión.
+**Prompt:**
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Implementar el reporte de progreso para el docente: por cada niño, cuántos intentos hizo, cuántas actividades distintas completó y cuánto tiempo jugó, con un filtro por alias.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/docente.py, app/rutas/paginas.py, app/templates/base.html, app/static/estilos.css, tests/aceptacion/conftest.py y tests/aceptacion/test_reporte.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+Contrato:
+- GET /api/reporte: 200 con una fila por niño, ordenada por alias, con {"nino_id", "alias", "avatar", "intentos", "actividades_completadas", "tiempo_juego_segundos"}. actividades_completadas cuenta las actividades distintas en las que el niño tiene al menos un intento; tiempo_juego_segundos es la suma de duracion_segundos de sus intentos. Responde 401 sin docente en la sesión.
+- El parámetro opcional alias filtra los niños cuyo alias contiene ese texto, sin distinguir mayúsculas de minúsculas.
+- GET /docente/reporte: página con una tabla con el avatar, el alias, los intentos, las actividades completadas y el tiempo de juego en minutos con un decimal; un formulario de búsqueda por alias que usa el mismo filtro, y un botón Salir que envía POST /docente/salir, que cierra la sesión del docente y redirige con 303 a /docente/ingreso. Sin docente en la sesión, la página redirige con 303 a /docente/ingreso.
+
+Restricciones
+- La consulta va en app/servicios/reporte.py; la ruta GET /api/reporte va en app/rutas/docente.py y recibe el docente con la dependencia docente_actual.
+- La página usa la plantilla app/templates/reporte.html, que extiende base.html y reutiliza las clases de estilos.css.
+- No modifiques ningún archivo de la carpeta tests ni requirements.txt.
+
+Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+Ejemplo
+Toma el primer niño de la carga inicial de app/datos_iniciales.py. Si ese niño hizo 3 intentos, de 60, 40 y 50 segundos, en 2 actividades distintas, su fila incluye {"intentos": 3, "actividades_completadas": 2, "tiempo_juego_segundos": 150} y la página muestra 2.5 minutos. GET /api/reporte?alias=<las primeras letras del alias de otro niño, en minúsculas> devuelve solo la fila de ese niño.
+
+Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_reporte.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+**Resultado:** Se implementó el servicio de reporte en `app/servicios/reporte.py`, la API protegida y las rutas de página y salida en `app/rutas/docente.py`, y la plantilla `app/templates/reporte.html` extendiendo `base.html`. La tabla muestra avatar, alias, intentos, actividades completadas y tiempo en minutos con un decimal; el filtro por alias funciona sin distinguir mayúsculas y la salida redirige al ingreso del docente con 303. La validación final pasó: 70 pruebas con `python -m pytest -v` y `ruff check .` sin errores.
