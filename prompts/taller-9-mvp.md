@@ -1,11 +1,13 @@
-# Taller 9: producto mínimo viable
+Taller 9: producto mínimo viable
+
 Curso: Matemáticas. Mecánica: Memoria de parejas.
 
-## Entrada del niño
-**Objetivo:** Implementar la entrada del niño con código de clase, alias, avatar y sesión con cookie firmada.
-**Herramienta y modelo:** Copilot con el modelo MODELO QUE USASTE.
-**Prompt:**
-```
+Entrada del niño
+
+Objetivo: Implementar la entrada del niño con código de clase, alias, avatar y sesión con cookie firmada.
+Herramienta y modelo: Copilot con el modelo Auto(selección automática de Copilot).
+Prompt:
+
 ## Rol
 Actúa como desarrollador web con experiencia en FastAPI, Jinja2 y sesiones de Starlette.
 
@@ -35,22 +37,19 @@ Contrato:
 Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
 
 ## Ejemplo
-Con la clase de la carga inicial, cuyo código es TU CÓDIGO DE CLASE, POST /api/ingreso con {"codigo": "TU CÓDIGO DE CLASE", "nino_id": 1, "avatar": "jaguar"} responde 200 con {"id": 1, "alias": "ALIAS DEL NIÑO 1", "avatar": "jaguar"}, y después GET /api/yo responde lo mismo.
+Con la clase de la carga inicial, cuyo código es MAT001, POST /api/ingreso con {"codigo": "MAT001", "nino_id": 1, "avatar": "jaguar"} responde 200 con {"id": 1, "alias": "Calibrí", "avatar": "jaguar"}, y después GET /api/yo responde lo mismo.
 
 ## Criterio de éxito
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_ingreso_nino.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
-```
-**Resultado:** Necesito dos rondas de corrección y tres pasadas de validación:
 
-La primera validación falló porque faltaba python-multipart en el entorno —aunque ya estaba declarado en requirements.txt— y Ruff detectó un orden incorrecto de imports.
-Instalé el paquete declarado y corregí los imports; las pruebas y Ruff pasaron.
-Antes de cerrar, ajusté nino_actual para que delegara la consulta al servicio, y volví a ejecutar las verificaciones: pasaron nuevamente.
-El error de diseño fue consultar la base de datos directamente desde la dependencia de ruta, en vez de delegar esa operación a app/servicios/. Ya lo corregí y registré esa regla en AGENTS.md.Un error que sirve como lección fue consultar la base de datos directamente desde nino_actual, en la capa de rutas. Lo corrigio haciendo que delegue la consulta al servicio.
-## Pantalla de juego
-**Objetivo:** Implementar la pantalla de juego con revisión de respuestas en el servidor y registro de intentos.
-**Herramienta y modelo:** Copilot con el modelo MODELO QUE USASTE.
-**Prompt:**
-```
+Resultado: Necesitó dos rondas de corrección y tres pasadas de validación. La primera validación falló porque faltaba python-multipart en el entorno, aunque estaba declarado en requirements.txt, y Ruff detectó un orden incorrecto de imports; se instaló el paquete y se corrigieron los imports, y las pruebas y Ruff pasaron. Antes de cerrar, se ajustó nino_actual para que delegara la consulta al servicio y las verificaciones volvieron a pasar. El error de diseño fue consultar la base de datos directamente desde la dependencia de ruta, en vez de delegar esa operación a app/servicios/. Ya se corrigió y la regla quedó registrada en AGENTS.md.
+
+Pantalla de juego
+
+Objetivo: Implementar la pantalla de juego con revisión de respuestas en el servidor y registro de intentos.
+Herramienta y modelo: Copilot con el modelo Auto(selección automática de Copilot).
+Prompt:
+
 ## Rol
 Actúa como desarrollador web con experiencia en FastAPI, SQLModel, Jinja2 y JavaScript.
 
@@ -84,18 +83,19 @@ Toma la primera pregunta de la primera actividad de app/datos_iniciales.py. Si s
 
 ## Criterio de éxito
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_juego.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
-```
-**Resultado:** Copilot necesitó una ronda de implementación. La ejecución inicial de las pruebas, antes de implementar la pantalla, falló porque todavía no existían las rutas ni el flujo de juego; después de implementarlos, las 15 pruebas de aceptación del juego pasaron, y la suite completa pasó con 46 pruebas. Ruff también pasó sin errores.
 
-Antes de validar, se corrigió el tipo de `fecha` en el esquema de respuesta de `object` a `datetime`. La regla que evita repetir ese error quedó registrada en `AGENTS.md`: los campos de fecha deben conservar su tipo concreto `datetime`, no declararse como `object`. No hubo fallos de pruebas ni de Ruff que exigieran una segunda ronda de correcciones.
+Resultado: Copilot necesitó una ronda de implementación. La ejecución inicial de las pruebas, antes de implementar la pantalla, falló porque todavía no existían las rutas ni el flujo de juego; después de implementarlos, las 15 pruebas de aceptación del juego pasaron, y la suite completa pasó con 46 pruebas. Ruff también pasó sin errores.
 
-La lección previa relevante de la entrada del niño, también registrada en `AGENTS.md`, es que las dependencias de rutas deben delegar las consultas de negocio al servicio correspondiente y no consultar la base de datos directamente.
+Antes de validar, se corrigió el tipo de fecha en el esquema de respuesta de object a datetime. La regla que evita repetir ese error quedó registrada en AGENTS.md: los campos de fecha deben conservar su tipo concreto datetime, no declararse como object. No hubo fallos de pruebas ni de Ruff que exigieran una segunda ronda de correcciones.
 
-## Regla de la mecánica
-**Objetivo:** Implementar la mecánica Memoria de parejas con fallos por niño y repetición de las parejas más difíciles.
-**Herramienta y modelo:** Copilot con el modelo MODELO QUE USASTE.
-**Prompt:**
-```
+La lección previa relevante de la entrada del niño, también registrada en AGENTS.md, es que las dependencias de rutas deben delegar las consultas de negocio al servicio correspondiente y no consultar la base de datos directamente.
+
+Regla de la mecánica
+
+Objetivo: Implementar la mecánica Memoria de parejas con fallos por niño y repetición de las parejas más difíciles.
+Herramienta y modelo: Copilot con el modelo Auto(selección automática de Copilot).
+Prompt:
+
 ## Rol
 Actúa como desarrollador web con experiencia en FastAPI, SQLModel, Jinja2 y JavaScript.
 
@@ -138,13 +138,15 @@ Si una pareja tiene 2 fallos y otra tiene 1, en la siguiente partida de la misma
 
 ## Criterio de éxito
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_mecanica_memoria.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
-```
 
-## Acceso del docente
-**Objetivo:** Implementar el acceso del docente con usuario y contraseña, y proteger la gestión de actividades para que solo el docente pueda crear, modificar o eliminar actividades.
-**Herramienta y modelo:** Copilot; el modelo exacto no está disponible en el registro de esta sesión.
-**Prompt:**
-```
+Resultado: Se implementó la mecánica Memoria de parejas en app/servicios/mecanica.py, con el modelo FalloPareja, los endpoints /api/progreso, /api/memoria/resultado y /api/actividades/{id}/tablero, y el tablero en /juego/{id}. Las pruebas de tests/aceptacion/test_mecanica_memoria.py pasaron junto con el resto de la suite, y Ruff no reportó errores. No se modificaron las pruebas.
+
+Acceso del docente
+
+Objetivo: Implementar el acceso del docente con usuario y contraseña, y proteger la gestión de actividades para que solo el docente pueda crear, modificar o eliminar actividades.
+Herramienta y modelo: Copilot con el modelo Auto(selección automática de Copilot).
+Prompt:
+
 ## Rol
 Actúa como desarrollador backend con experiencia en FastAPI y en seguridad de aplicaciones web.
 
@@ -180,14 +182,15 @@ Sin ingreso, POST /api/actividades responde 401. Después de POST /api/docente/i
 
 ## Criterio de éxito
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_docente.py y tests/aceptacion/test_actividades.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
-```
-**Resultado:** Se añadió el modelo `Docente`, hash de contraseñas PBKDF2-SHA256 con 600 000 iteraciones y sal aleatoria, autenticación de API y formulario, y protección para las operaciones de escritura de actividades. La carga inicial del docente queda condicionada a `DOCENTE_CONTRASENA` y a que todavía no exista un docente. La primera ejecución de pytest falló al declarar el retorno HTML/redirección como una unión de tipos; se cambió a `Response`. La validación final pasó: 65 pruebas con `python -m pytest -v` y Ruff limpio con `ruff check .`. No se modificaron las pruebas.
 
-## Reporte de progreso
-**Objetivo:** Implementar el reporte de progreso para el docente: por cada niño, cuántos intentos hizo, cuántas actividades distintas completó y cuánto tiempo jugó, con un filtro por alias.
-**Herramienta y modelo:** Copilot SDK en VS Code; el modelo exacto no está disponible en el registro de esta sesión.
-**Prompt:**
-```
+Resultado: Se añadió el modelo Docente, el hash de contraseñas PBKDF2-SHA256 con 600 000 iteraciones y sal aleatoria, la autenticación de la API y del formulario, y la protección de las operaciones de escritura de actividades. La carga inicial del docente queda condicionada a DOCENTE_CONTRASENA y a que todavía no exista un docente. La primera ejecución de pytest falló al declarar el retorno HTML o redirección como una unión de tipos; se cambió a Response. La validación final pasó con 65 pruebas en python -m pytest -v y Ruff limpio con ruff check . No se modificaron las pruebas.
+
+Reporte de progreso
+
+Objetivo: Implementar el reporte de progreso para el docente: por cada niño, cuántos intentos hizo, cuántas actividades distintas completó y cuánto tiempo jugó, con un filtro por alias.
+Herramienta y modelo: Copilot con el modelo Auto(selección automática de Copilot).
+Prompt:
+
 ## Rol
 Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
 
@@ -202,18 +205,48 @@ Contrato:
 - El parámetro opcional alias filtra los niños cuyo alias contiene ese texto, sin distinguir mayúsculas de minúsculas.
 - GET /docente/reporte: página con una tabla con el avatar, el alias, los intentos, las actividades completadas y el tiempo de juego en minutos con un decimal; un formulario de búsqueda por alias que usa el mismo filtro, y un botón Salir que envía POST /docente/salir, que cierra la sesión del docente y redirige con 303 a /docente/ingreso. Sin docente en la sesión, la página redirige con 303 a /docente/ingreso.
 
-Restricciones
+## Restricciones
 - La consulta va en app/servicios/reporte.py; la ruta GET /api/reporte va en app/rutas/docente.py y recibe el docente con la dependencia docente_actual.
 - La página usa la plantilla app/templates/reporte.html, que extiende base.html y reutiliza las clases de estilos.css.
 - No modifiques ningún archivo de la carpeta tests ni requirements.txt.
 
-Formato de salida
+## Formato de salida
 Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
 
-Ejemplo
+## Ejemplo
 Toma el primer niño de la carga inicial de app/datos_iniciales.py. Si ese niño hizo 3 intentos, de 60, 40 y 50 segundos, en 2 actividades distintas, su fila incluye {"intentos": 3, "actividades_completadas": 2, "tiempo_juego_segundos": 150} y la página muestra 2.5 minutos. GET /api/reporte?alias=<las primeras letras del alias de otro niño, en minúsculas> devuelve solo la fila de ese niño.
 
-Criterio de éxito
+## Criterio de éxito
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_reporte.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
-```
-**Resultado:** Se implementó el servicio de reporte en `app/servicios/reporte.py`, la API protegida y las rutas de página y salida en `app/rutas/docente.py`, y la plantilla `app/templates/reporte.html` extendiendo `base.html`. La tabla muestra avatar, alias, intentos, actividades completadas y tiempo en minutos con un decimal; el filtro por alias funciona sin distinguir mayúsculas y la salida redirige al ingreso del docente con 303. La validación final pasó: 70 pruebas con `python -m pytest -v` y `ruff check .` sin errores.
+
+Resultado: Se implementó el servicio de reporte en app/servicios/reporte.py, la API protegida y las rutas de página y salida en app/rutas/docente.py, y la plantilla app/templates/reporte.html extendiendo base.html. La tabla muestra avatar, alias, intentos, actividades completadas y tiempo en minutos con un decimal; el filtro por alias funciona sin distinguir mayúsculas y la salida redirige al ingreso del docente con 303. La validación final pasó con 70 pruebas en python -m pytest -v y ruff check . sin errores.
+
+Versión 1.0
+
+Objetivo: Reescribir README.md para la versión 1.0 de la plataforma lúdica, de modo que otra persona pueda entender el producto, ejecutarlo en su equipo y publicarlo.
+Herramienta y modelo: Copilot con el modelo Auto(selección automática de Copilot).
+Prompt:
+
+## Rol
+Actúa como redactor técnico con experiencia en la documentación de proyectos de software.
+
+## Objetivo
+Reescribir README.md para la versión 1.0 de la plataforma lúdica, de modo que otra persona pueda entender el producto, ejecutarlo en su equipo y publicarlo.
+
+## Contexto
+Lee AGENTS.md, STATE.md, specs/spec.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/proyecto.py, requirements.txt, .env.example, render.yaml y .github/workflows.
+
+## Restricciones
+- El README tiene estas secciones, en este orden: Descripción, con el curso, la mecánica y a quién sirve; Funcionalidades, con una línea por historia de specs/spec.md; Requisitos; Ejecución local, con la creación del entorno virtual, la instalación de dependencias, la definición de SECRET_KEY y DOCENTE_CONTRASENA en PowerShell y el inicio del servidor; Pruebas, con pytest y Ruff; Despliegue, con Render, la variable DOCENTE_CONTRASENA y el CI; Dirección pública, tomada de URL_PUBLICA en app/proyecto.py; Limitaciones conocidas.
+- En Limitaciones conocidas se explica que en Render la base de datos es SQLite en un disco temporal; que en el plan gratuito ese disco se borra con cada despliegue y al reactivar el servicio después de una suspensión por inactividad; que con él se pierden los intentos, y que el contenido inicial y el docente se crean de nuevo al iniciar. También se explica que GET /api/actividades es público y muestra las respuestas correctas, y que los aciertos de cada intento los envía el navegador.
+- Cada comando va en un bloque de código y se puede copiar tal como está. Donde se necesite una contraseña o una clave, se escribe un valor de ejemplo entre corchetes, por ejemplo [contraseña del docente].
+- Lenguaje académico, neutro e impersonal, sin expresiones coloquiales.
+- Solo modifica README.md.
+
+## Formato de salida
+Antes de escribir, muestra el índice de secciones con una línea sobre el contenido de cada una y espera mi aprobación.
+
+## Criterio de éxito
+README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y python -m pytest -v y ruff check . siguen sin errores.
+
+Resultado: Copilot mostró primero el índice de las ocho secciones y, tras aprobarlo, reescribió README.md. Se revisó la vista previa y no contiene contraseñas ni claves reales. Las pruebas y Ruff siguen sin errores.
