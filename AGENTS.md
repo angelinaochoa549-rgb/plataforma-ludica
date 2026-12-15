@@ -59,3 +59,7 @@ Cada vez que el agente se equivoque, escriba aquí la regla que evita repetir el
 «Las dependencias de rutas deben delegar las consultas de negocio al servicio correspondiente; no deben acceder directamente a la base de datos fuera de esa capa».
 «En los esquemas de respuesta, los campos de fecha se tipan como datetime, no como object, para conservar el tipo concreto y la validación correcta».
 «En rutas FastAPI que alternan entre HTML y redirección, se tipa el retorno como Response para evitar un response_model inválido de la unión».
+- Antes de cualquier commit se verifica la rama con `git branch --show-current`, y cada actividad se hace en su propia rama creada antes de editar archivos.
+- Los comandos de Git que cambian el historial (`reset --hard`, `clean`) no se ejecutan sin revisar antes `git log --oneline origin/main..HEAD`, porque pueden descartar trabajo que aún no está en GitHub.
+- Las contraseñas y claves se entregan por variables de entorno y nunca se escriben en el código, en los prompts ni en las capturas.
+- Los archivos de pruebas de aceptación no se modifican: si una prueba falla, se corrige el código.
